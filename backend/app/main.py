@@ -129,7 +129,13 @@ def create_app() -> FastAPI:
         },
     )
 
-    # CORS configuration (explicit origins required when allow_credentials=True)
+    # Middlewares wrap outermost-last: CORS must be outermost so preflights and
+    # error responses (including 413) always receive Access-Control-Allow-Origin.
+    application.add_middleware(SecurityHeadersMiddleware)
+    application.add_middleware(
+        RequestSizeLimitMiddleware,
+        max_body_bytes=settings.MAX_REQUEST_BODY_BYTES,
+    )
     application.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins_list,
@@ -138,11 +144,6 @@ def create_app() -> FastAPI:
         allow_headers=["Content-Type", "Authorization", "X-CSRF-Token"],
         expose_headers=["Retry-After"],
     )
-    application.add_middleware(
-        RequestSizeLimitMiddleware,
-        max_body_bytes=settings.MAX_REQUEST_BODY_BYTES,
-    )
-    application.add_middleware(SecurityHeadersMiddleware)
 
     # Register routers
     application.include_router(health.router)
