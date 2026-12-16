@@ -17,6 +17,7 @@ function createEmptyTexts(): string[] {
 interface DraftContextValue {
   texts: string[];
   updateText: (index: number, value: string) => void;
+  setAllTexts: (nextTexts: string[]) => void;
   clearAll: () => void;
   loadSampleData: () => void;
 }
@@ -42,6 +43,12 @@ export function DraftProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  const setAllTexts = useCallback((nextTexts: string[]) => {
+    setTexts(
+      Array.from({ length: REQUIRED_TEXT_COUNT }, (_, idx) => nextTexts[idx] ?? "")
+    );
+  }, []);
+
   const clearAll = useCallback(() => {
     setTexts(createEmptyTexts());
   }, []);
@@ -54,10 +61,11 @@ export function DraftProvider({ children }: { children: React.ReactNode }) {
     () => ({
       texts,
       updateText,
+      setAllTexts,
       clearAll,
       loadSampleData,
     }),
-    [texts, updateText, clearAll, loadSampleData]
+    [texts, updateText, setAllTexts, clearAll, loadSampleData]
   );
 
   return <DraftContext.Provider value={value}>{children}</DraftContext.Provider>;

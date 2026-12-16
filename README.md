@@ -20,7 +20,7 @@ Teams and individuals regularly review large volumes of unstructured text—cust
 ## Features
 
 - **Authentication & Security:** Registration (email validation, password strength checks, duplicate prevention, password visibility toggle, `bcrypt` hashing), Login, Logout with server-side JWT `jti` revocation, `HttpOnly` cookies, double-submit CSRF protection (`X-CSRF-Token`), strict CORS, payload size limits, and rate limiting (`429`).
-- **Interactive 10-Text Dashboard:** Responsive 2-column desktop / 1-column mobile layout (`Text 01`–`Text 10`), live whitespace-token word counters, color-coded validation feedback (gray/amber/green/red), interactive progress bar, `Load Sample Data`, confirmation-guarded `Clear All`, and error preservation on failures.
+- **Interactive 10-Text Dashboard:** Responsive 2-column desktop / 1-column mobile layout (`Text 01`–`Text 10`), live whitespace-token word counters, color-coded validation feedback (gray/amber/green/red), interactive progress bar, `Import JSON` comment file upload + downloadable `JSON Template`, `Load Sample Data`, confirmation-guarded `Clear All`, and error preservation on failures.
 - **Gemini AI Integration (`google-genai`):** Configurable free-tier Gemini model (`GEMINI_MODEL`), prompt-injection separation delimiters, bounded transient retries, comprehensive timeout/rate-limit/error handling, bounded shortening retry, and deterministic truncation fallback guaranteeing `<= 100` words.
 - **Result & History Views:** Parsed `Themes`, `Tone`, and `Takeaways` breakdown within the single `<= 100`-word output, copy-to-clipboard feedback, `.txt` report download, expandable accordions for all 10 original texts, search, newest/oldest sorting, pagination, skeleton loaders, and retryable error states.
 

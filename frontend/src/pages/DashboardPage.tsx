@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   AlertCircle,
   Database,
+  FileJson,
   History,
   Info,
   RefreshCw,
   Sparkles,
   Trash2,
+  Upload,
 } from "lucide-react";
 import { AnalysisLoadingOverlay } from "../components/AnalysisLoadingOverlay";
 import { ConfirmDialog } from "../components/ConfirmDialog";
@@ -17,6 +19,11 @@ import { useToast } from "../context/ToastContext";
 import { useAnalysisForm } from "../hooks/useAnalysisForm";
 import { AppShell } from "../layouts/AppShell";
 import { extractApiError, submissionsApi } from "../services/api";
+import {
+  buildSampleCommentsJson,
+  MAX_JSON_FILE_BYTES,
+  parseCommentsJson,
+} from "../utils/jsonImport";
 import {
   MAX_TOTAL_INPUT_WORDS,
   MIN_TOTAL_INPUT_WORDS,
@@ -37,10 +44,12 @@ export function DashboardPage() {
     progressPercentage,
     canSubmit,
     updateText,
+    setAllTexts,
     clearAll,
     loadSampleData,
   } = useAnalysisForm();
 
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [savedCount, setSavedCount] = useState<number | null>(null);
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -67,6 +76,67 @@ export function DashboardPage() {
     showToast({
       title: "Sample dataset loaded",
       description: "Populated all 10 fields with realistic e-commerce customer feedback.",
+      variant: "info",
+    });
+  };
+
+  const handleJsonFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    if (file.size > MAX_JSON_FILE_BYTES) {
+      showToast({
+        title: "JSON file too large",
+        description: "Please upload a JSON file smaller than 256 KB.",
+        variant: "error",
+      });
+      return;
+    }
+
+    try {
+      const rawText = await file.text();
+      const result = parseCommentsJson(rawText);
+      setAllTexts(result.texts);
+      setSubmissionError(null);
+      setServerFieldErrors([]);
+
+      if (result.notice) {
+        showToast({
+          title: `Imported from ${file.name}`,
+          description: result.notice,
+          variant: "warning",
+        });
+      } else {
+        showToast({
+          title: `Loaded ${result.importedCount} texts from ${file.name}`,
+          description: "Review each field's word count indicator before generating analysis.",
+          variant: "success",
+        });
+      }
+    } catch (err) {
+      showToast({
+        title: "Could not import JSON file",
+        description: err instanceof Error ? err.message : "Invalid JSON comment file.",
+        variant: "error",
+      });
+    }
+  };
+
+  const handleDownloadJsonTemplate = () => {
+    const jsonContent = buildSampleCommentsJson();
+    const blob = new Blob([jsonContent], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "textanalyzer-comments-template.json";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    showToast({
+      title: "JSON template downloaded",
+      description: "Edit the 10 comments and upload it back using Import JSON.",
       variant: "info",
     });
   };
@@ -225,6 +295,36 @@ export function DashboardPage() {
           {/* Dashboard Action Controls */}
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
             <div className="flex flex-wrap items-center gap-2.5">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".json,application/json"
+                onChange={handleJsonFileChange}
+                aria-label="Import JSON comment file"
+                className="hidden"
+              />
+
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isGenerating}
+                className="inline-flex items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50/70 px-3.5 py-2 text-sm font-medium text-indigo-700 transition-colors hover:bg-indigo-100/70 disabled:opacity-60"
+              >
+                <Upload className="h-4 w-4 text-indigo-600" aria-hidden="true" />
+                Import JSON
+              </button>
+
+              <button
+                type="button"
+                onClick={handleDownloadJsonTemplate}
+                disabled={isGenerating}
+                title="Download sample 10-comment JSON template"
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-60"
+              >
+                <FileJson className="h-4 w-4 text-slate-500" aria-hidden="true" />
+                JSON Template
+              </button>
+
               <button
                 type="button"
                 onClick={handleLoadSample}

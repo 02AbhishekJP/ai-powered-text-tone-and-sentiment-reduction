@@ -267,4 +267,48 @@ describe("TextAnalyzer AI Frontend End-to-End UI Workflows", () => {
       expect(screen.getByRole("heading", { name: /sign in to your workspace/i })).toBeTruthy();
     });
   });
+
+  it("imports a 10-comment JSON file onto the dashboard and enables analysis generation", async () => {
+    vi.mocked(authApi.me).mockResolvedValueOnce({
+      message: "OK",
+      user: MOCK_USER,
+      csrf_token: "csrf-123",
+    });
+    vi.mocked(submissionsApi.list).mockResolvedValueOnce({
+      items: [],
+      total: 0,
+      page: 1,
+      page_size: 1,
+      total_pages: 1,
+      sort: "newest",
+      search: null,
+    });
+
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: /new text analysis/i })).toBeTruthy();
+    });
+
+    const payload = JSON.stringify({
+      comments: ECOMMERCE_SAMPLE_FEEDBACK.map((item, idx) => ({
+        id: idx + 1,
+        comment: item.content,
+      })),
+    });
+    const jsonFile = new File([payload], "comments.json", { type: "application/json" });
+    Object.defineProperty(jsonFile, "text", {
+      value: async () => payload,
+    });
+
+    const fileInput = screen.getByLabelText(/import json comment file/i) as HTMLInputElement;
+    fireEvent.change(fileInput, { target: { files: [jsonFile] } });
+
+    await waitFor(() => {
+      expect(screen.getByText("100%")).toBeTruthy();
+    });
+
+    const generateButtons = screen.getAllByRole("button", { name: /generate ai analysis/i });
+    expect((generateButtons[0] as HTMLButtonElement).disabled).toBe(false);
+  });
 });

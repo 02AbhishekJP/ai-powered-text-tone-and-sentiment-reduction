@@ -3,7 +3,7 @@ import { useDraftTexts } from "../context/DraftContext";
 import { REQUIRED_TEXT_COUNT, validateTextBox } from "../utils/wordCounter";
 
 export function useAnalysisForm() {
-  const { texts, updateText, clearAll, loadSampleData } = useDraftTexts();
+  const { texts, updateText, setAllTexts, clearAll, loadSampleData } = useDraftTexts();
 
   const validations = useMemo(() => texts.map((text) => validateTextBox(text)), [texts]);
 
@@ -34,6 +34,7 @@ export function useAnalysisForm() {
     progressPercentage,
     canSubmit,
     updateText,
+    setAllTexts,
     clearAll,
     loadSampleData,
   };
