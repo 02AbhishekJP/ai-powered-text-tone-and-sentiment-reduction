@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { buildSampleCommentsJson, parseCommentsJson } from "./jsonImport";
+import { parseCommentsJson } from "./jsonImport";
+import { ECOMMERCE_SAMPLE_FEEDBACK } from "./sampleData";
 
 describe("jsonImport", () => {
-  it("parses { comments: [{ comment }] } template JSON cleanly", () => {
-    const json = buildSampleCommentsJson();
+  it("parses { comments: [{ comment }] } JSON cleanly", () => {
+    const json = JSON.stringify({
+      comments: ECOMMERCE_SAMPLE_FEEDBACK.map((item, idx) => ({
+        id: idx + 1,
+        comment: item.content,
+      })),
+    });
     const parsed = parseCommentsJson(json);
     expect(parsed.texts).toHaveLength(10);
     expect(parsed.importedCount).toBe(10);

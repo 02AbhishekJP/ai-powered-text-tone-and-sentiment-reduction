@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import {
   AlertCircle,
   Database,
-  FileJson,
   History,
   Info,
   RefreshCw,
@@ -19,11 +18,7 @@ import { useToast } from "../context/ToastContext";
 import { useAnalysisForm } from "../hooks/useAnalysisForm";
 import { AppShell } from "../layouts/AppShell";
 import { extractApiError, submissionsApi } from "../services/api";
-import {
-  buildSampleCommentsJson,
-  MAX_JSON_FILE_BYTES,
-  parseCommentsJson,
-} from "../utils/jsonImport";
+import { MAX_JSON_FILE_BYTES, parseCommentsJson } from "../utils/jsonImport";
 import {
   MAX_TOTAL_INPUT_WORDS,
   MIN_TOTAL_INPUT_WORDS,
@@ -121,24 +116,6 @@ export function DashboardPage() {
         variant: "error",
       });
     }
-  };
-
-  const handleDownloadJsonTemplate = () => {
-    const jsonContent = buildSampleCommentsJson();
-    const blob = new Blob([jsonContent], { type: "application/json;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "textanalyzer-comments-template.json";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-    showToast({
-      title: "JSON template downloaded",
-      description: "Edit the 10 comments and upload it back using Import JSON.",
-      variant: "info",
-    });
   };
 
   const handleConfirmClear = () => {
@@ -312,17 +289,6 @@ export function DashboardPage() {
               >
                 <Upload className="h-4 w-4 text-indigo-600" aria-hidden="true" />
                 Import JSON
-              </button>
-
-              <button
-                type="button"
-                onClick={handleDownloadJsonTemplate}
-                disabled={isGenerating}
-                title="Download sample 10-comment JSON template"
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-60"
-              >
-                <FileJson className="h-4 w-4 text-slate-500" aria-hidden="true" />
-                JSON Template
               </button>
 
               <button

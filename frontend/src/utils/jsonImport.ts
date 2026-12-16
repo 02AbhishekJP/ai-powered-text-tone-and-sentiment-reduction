@@ -1,4 +1,3 @@
-import { ECOMMERCE_SAMPLE_FEEDBACK } from "./sampleData";
 import { REQUIRED_TEXT_COUNT } from "./wordCounter";
 
 export const MAX_JSON_FILE_BYTES = 256 * 1024; // 256 KB
@@ -93,21 +92,4 @@ export function parseCommentsJson(rawJson: string): JsonImportResult {
     sourceCount,
     notice,
   };
-}
-
-/**
- * Build a downloadable sample JSON payload matching the supported format.
- */
-export function buildSampleCommentsJson(): string {
-  return JSON.stringify(
-    {
-      comments: ECOMMERCE_SAMPLE_FEEDBACK.map((item, index) => ({
-        id: index + 1,
-        topic: item.topic,
-        comment: item.content,
-      })),
-    },
-    null,
-    2
-  );
 }
