@@ -1,5 +1,9 @@
 # TextAnalyzer AI — Intelligent Text Analysis Platform
 
+> **Live Application:** https://02AbhishekJP.github.io/ai-powered-text-tone-and-sentiment-reduction/  
+> **Live Swagger API Docs:** https://textanalyzer-ai-api.onrender.com/docs  
+> **Backend Health Check:** https://textanalyzer-ai-api.onrender.com/health
+
 **TextAnalyzer AI** is a full-stack web application built with **React, TypeScript, Vite, Tailwind CSS, FastAPI, SQLAlchemy, Alembic, PostgreSQL, and Google Gemini AI**. Authenticated users submit **exactly 10 texts** (each **150–250 words**) and receive **one combined, actionable AI analysis capped strictly at 100 words** covering recurring themes, overall tone, and key takeaways—stored securely in PostgreSQL for persistent user-isolated history.
 
 ---
