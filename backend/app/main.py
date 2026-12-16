@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import logging
 from contextlib import asynccontextmanager
+import html
 
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.api.routes import auth, health, submissions
@@ -151,10 +152,55 @@ def create_app() -> FastAPI:
     application.include_router(submissions.router, prefix=settings.API_V1_PREFIX)
 
     @application.get("/", include_in_schema=False)
-    def root() -> dict[str, str]:
+    def root(request: Request):
+        frontend_app = (
+            settings.FRONTEND_APP_URL.strip()
+            or settings.FRONTEND_URL.strip()
+            or "http://localhost:5173"
+        )
+        accept = request.headers.get("accept", "")
+        if "text/html" in accept.lower():
+            safe_url = html.escape(frontend_app, quote=True)
+            safe_name = html.escape(settings.APP_NAME)
+            safe_ver = html.escape(settings.APP_VERSION)
+            page_html = f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{safe_name} — Backend API</title>
+  <style>
+    body {{ font-family: Inter, system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; padding: 32px 16px; }}
+    .card {{ max-width: 560px; margin: 48px auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 32px; box-shadow: 0 4px 12px rgba(15,23,42,0.06); }}
+    .badge {{ display: inline-block; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; border-radius: 9999px; padding: 4px 12px; font-size: 12px; font-weight: 600; }}
+    h1 {{ margin: 16px 0 8px; font-size: 22px; }}
+    p {{ color: #475569; line-height: 1.6; font-size: 14px; margin: 0 0 24px; }}
+    .links {{ display: grid; gap: 10px; }}
+    a {{ display: block; text-decoration: none; padding: 11px 16px; border-radius: 10px; font-size: 14px; font-weight: 600; text-align: center; }}
+    .primary {{ background: #4f46e5; color: #fff; }}
+    .secondary {{ background: #f8fafc; color: #0f172a; border: 1px solid #e2e8f0; }}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <span class="badge">API Online · v{safe_ver}</span>
+    <h1>{safe_name} Backend Service</h1>
+    <p>This Render URL hosts the FastAPI backend API. Open the web application below to sign in and analyze texts, or inspect the interactive API docs.</p>
+    <div class="links">
+      <a class="primary" href="{safe_url}">Open TextAnalyzer AI Web App</a>
+      <a class="secondary" href="/docs">Swagger / OpenAPI Documentation (/docs)</a>
+      <a class="secondary" href="/redoc">ReDoc Reference (/redoc)</a>
+      <a class="secondary" href="/health">Health Check JSON (/health)</a>
+    </div>
+  </main>
+</body>
+</html>"""
+            return HTMLResponse(content=page_html)
+
         return {
             "service": settings.APP_NAME,
             "version": settings.APP_VERSION,
+            "frontend": frontend_app,
             "docs": "/docs",
             "health": "/health",
         }

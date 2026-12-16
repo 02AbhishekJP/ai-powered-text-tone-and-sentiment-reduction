@@ -28,6 +28,8 @@ services:
         value: "30"
       - key: ENABLE_ANALYSIS_CACHE
         value: "true"
+      - key: FRONTEND_APP_URL
+        value: https://02AbhishekJP.github.io/ai-powered-text-tone-and-sentiment-reduction/
       - key: DATABASE_URL
         sync: false
       - key: GEMINI_API_KEY

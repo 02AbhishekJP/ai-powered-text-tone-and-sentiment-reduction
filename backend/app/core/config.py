@@ -63,6 +63,7 @@ class Settings(BaseSettings):
 
     # CORS & Frontend
     FRONTEND_URL: str = "http://localhost:5173"
+    FRONTEND_APP_URL: str = ""
     CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     # Google Gemini AI

@@ -27,6 +27,20 @@ def test_health_endpoint_and_security_headers(client: TestClient) -> None:
     assert resp.headers.get("x-frame-options") == "DENY"
 
 
+def test_root_endpoint_serves_html_for_browsers_and_json_for_api_clients(
+    client: TestClient,
+) -> None:
+    json_resp = client.get("/", headers={"Accept": "application/json"})
+    assert json_resp.status_code == 200
+    assert json_resp.json()["service"] == "TextAnalyzer AI"
+
+    html_resp = client.get("/", headers={"Accept": "text/html"})
+    assert html_resp.status_code == 200
+    assert "text/html" in html_resp.headers.get("content-type", "")
+    assert "Open TextAnalyzer AI Web App" in html_resp.text
+    assert "/docs" in html_resp.text
+
+
 def test_openapi_swagger_docs_available(client: TestClient) -> None:
     docs_resp = client.get("/docs")
     assert docs_resp.status_code == 200
