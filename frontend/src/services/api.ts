@@ -44,7 +44,7 @@ export function getDocsUrl(): string {
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
-  timeout: 45000,
+  timeout: 60000,
   headers: {
     "Content-Type": "application/json",
   },

@@ -133,7 +133,7 @@ Required variables (also listed in root [.env.example](.env.example)):
 - `JWT_ALGORITHM` — `HS256`
 - `ACCESS_TOKEN_EXPIRE_MINUTES` — `60`
 - `GEMINI_API_KEY` — Google AI Studio free-tier API key (backend only)
-- `GEMINI_MODEL` — e.g. `gemini-flash-latest`
+- `GEMINI_MODEL` — e.g. `gemini-3.1-flash-lite`
 - `FRONTEND_URL` — `http://localhost:5173`
 - `CORS_ORIGINS` — `http://localhost:5173,http://127.0.0.1:5173`
 - `APP_ENV` — `development` or `production`

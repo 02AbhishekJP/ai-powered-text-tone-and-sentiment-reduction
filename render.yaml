@@ -21,7 +21,7 @@ services:
       - key: COOKIE_SECURE
         value: "true"
       - key: GEMINI_MODEL
-        value: gemini-flash-latest
+        value: gemini-3.1-flash-lite
       - key: GEMINI_TIMEOUT_SECONDS
         value: "30"
       - key: ENABLE_ANALYSIS_CACHE

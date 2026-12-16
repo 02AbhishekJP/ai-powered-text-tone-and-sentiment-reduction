@@ -13,4 +13,4 @@
 3. **Programmatic 100-Word Output Cap:** Regardless of what Gemini returns, the backend verifies the word count (`<= 100` including `Themes:`, `Tone:`, and `Takeaways:` labels). Over-length outputs trigger one bounded shortening request and, if still above 100 words, deterministic token-boundary truncation before persistence.
 4. **Atomic Persistence:** If Gemini fails or any SQLAlchemy error occurs, no `submissions` or `submission_texts` rows are written, and the frontend preserves all 10 entered texts for immediate retry.
 5. **Security & Session Revocation:** Passwords use `bcrypt`; JWTs are transported strictly in `HttpOnly` cookies paired with double-submit CSRF tokens (`X-CSRF-Token`). Logout records the JWT ID (`jti`) in `revoked_tokens` so logged-out tokens cannot be replayed before expiry.
-6. **Configurable Free-Tier Gemini Model:** `GEMINI_MODEL` defaults to `gemini-flash-latest` via the official `google-genai` SDK and can be changed in `.env` without code edits.
+6. **Configurable Free-Tier Gemini Model:** `GEMINI_MODEL` defaults to `gemini-3.1-flash-lite` via the official `google-genai` SDK and can be changed in `.env` without code edits.

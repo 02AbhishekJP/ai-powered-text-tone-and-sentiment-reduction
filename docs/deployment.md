@@ -37,7 +37,7 @@ You can deploy directly using the included [`render.yaml`](../render.yaml) Bluep
 | `JWT_ALGORITHM` | `HS256` | Default signing algorithm |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | `60` | Session duration in minutes |
 | `GEMINI_API_KEY` | `<Google AI Studio free-tier key>` | Stored strictly on backend |
-| `GEMINI_MODEL` | `gemini-flash-latest` | Or any free-tier Flash model |
+| `GEMINI_MODEL` | `gemini-3.1-flash-lite` | Or any free-tier Flash model |
 | `FRONTEND_URL` | `https://your-app.vercel.app` | Deployed Vercel frontend origin |
 | `CORS_ORIGINS` | `https://your-app.vercel.app` | Comma-separated allowed origins |
 | `COOKIE_SAMESITE` | `none` | Required when frontend & backend use separate domains |

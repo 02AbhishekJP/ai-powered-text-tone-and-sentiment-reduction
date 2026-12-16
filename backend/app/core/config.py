@@ -67,9 +67,10 @@ class Settings(BaseSettings):
 
     # Google Gemini AI
     GEMINI_API_KEY: str = ""
-    GEMINI_MODEL: str = "gemini-flash-latest"
+    GEMINI_MODEL: str = "gemini-3.1-flash-lite"
+    GEMINI_FALLBACK_MODELS: str = "gemini-3.5-flash-lite,gemini-flash-lite-latest,gemini-flash-latest"
     GEMINI_TIMEOUT_SECONDS: int = Field(default=30, ge=5, le=120)
-    GEMINI_MAX_OUTPUT_TOKENS: int = Field(default=220, ge=80, le=1024)
+    GEMINI_MAX_OUTPUT_TOKENS: int = Field(default=1024, ge=128, le=2048)
 
     # Request limits, rate limits & optional analysis cache
     MAX_REQUEST_BODY_BYTES: int = Field(default=102400, ge=10240)
@@ -149,6 +150,14 @@ class Settings(BaseSettings):
     def is_gemini_configured(self) -> bool:
         key = self.GEMINI_API_KEY.strip()
         return bool(key) and key != "your-google-gemini-api-key-here"
+
+    @property
+    def gemini_fallback_models_list(self) -> list[str]:
+        return [
+            m.strip()
+            for m in self.GEMINI_FALLBACK_MODELS.split(",")
+            if m.strip() and m.strip() != self.GEMINI_MODEL.strip()
+        ]
 
 
 @lru_cache(maxsize=1)

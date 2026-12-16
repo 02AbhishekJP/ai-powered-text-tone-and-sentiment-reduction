@@ -253,7 +253,7 @@ class AIService:
             return code in (429, 500, 502, 503, 504)
         return False
 
-    def _call_gemini_with_retry(
+    def _call_gemini_single_model(
         self,
         client: genai.Client,
         model: str,
@@ -284,7 +284,12 @@ class AIService:
                 raise
             except Exception as exc:
                 last_exception = exc
-                logger.warning("Gemini API call attempt %d failed (%s)", attempt, type(exc).__name__)
+                logger.warning(
+                    "Gemini API call on model %s attempt %d failed (%s)",
+                    model,
+                    attempt,
+                    type(exc).__name__,
+                )
                 if attempt < max_attempts and self._is_transient_error(exc):
                     time.sleep(0.4 * attempt)
                     continue
@@ -292,6 +297,43 @@ class AIService:
 
         assert last_exception is not None
         raise self._map_gemini_exception(last_exception)
+
+    def _call_gemini_with_retry(
+        self,
+        client: genai.Client,
+        model: str,
+        prompt: str,
+        system_instruction: str,
+        max_attempts: int = 2,
+    ) -> str:
+        settings = get_settings()
+        try:
+            return self._call_gemini_single_model(
+                client=client,
+                model=model,
+                prompt=prompt,
+                system_instruction=system_instruction,
+                max_attempts=max_attempts,
+            )
+        except HTTPException as primary_exc:
+            if (
+                settings.APP_ENV != "test"
+                and primary_exc.status_code == status.HTTP_503_SERVICE_UNAVAILABLE
+                and settings.gemini_fallback_models_list
+            ):
+                for fallback_model in settings.gemini_fallback_models_list:
+                    logger.info("Falling back from %s to %s after 503", model, fallback_model)
+                    try:
+                        return self._call_gemini_single_model(
+                            client=client,
+                            model=fallback_model,
+                            prompt=prompt,
+                            system_instruction=system_instruction,
+                            max_attempts=1,
+                        )
+                    except HTTPException:
+                        continue
+            raise
 
     def _enforce_word_limit(
         self,
