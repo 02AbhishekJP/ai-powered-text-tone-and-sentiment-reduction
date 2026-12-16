@@ -41,6 +41,32 @@ def test_root_endpoint_serves_html_for_browsers_and_json_for_api_clients(
     assert "/docs" in html_resp.text
 
 
+def test_cors_normalizes_mixed_case_origin_hostnames() -> None:
+    prev_cors = os.environ.get("CORS_ORIGINS")
+    try:
+        os.environ["CORS_ORIGINS"] = "https://02AbhishekJP.github.io"
+        reset_settings_cache()
+        from app.main import create_app
+
+        test_app = create_app()
+        with TestClient(test_app) as tc:
+            resp = tc.options(
+                "/api/v1/auth/login",
+                headers={
+                    "Origin": "https://02abhishekjp.github.io",
+                    "Access-Control-Request-Method": "POST",
+                },
+            )
+            assert resp.status_code == 200
+            assert resp.headers.get("access-control-allow-origin") == "https://02abhishekjp.github.io"
+    finally:
+        if prev_cors is None:
+            os.environ.pop("CORS_ORIGINS", None)
+        else:
+            os.environ["CORS_ORIGINS"] = prev_cors
+        reset_settings_cache()
+
+
 def test_openapi_swagger_docs_available(client: TestClient) -> None:
     docs_resp = client.get("/docs")
     assert docs_resp.status_code == 200

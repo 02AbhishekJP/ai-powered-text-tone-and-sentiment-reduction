@@ -6,6 +6,7 @@ import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 
 from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -137,14 +138,25 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins_list(self) -> list[str]:
-        origins = [
-            origin.strip().rstrip("/")
-            for origin in self.CORS_ORIGINS.split(",")
-            if origin.strip()
-        ]
-        frontend = self.FRONTEND_URL.strip().rstrip("/")
-        if frontend and frontend not in origins:
-            origins.append(frontend)
+        origins: list[str] = []
+
+        def _add_origin(raw: str) -> None:
+            cleaned = raw.strip().rstrip("/")
+            if not cleaned:
+                return
+            parsed = urlsplit(cleaned)
+            if parsed.scheme and parsed.netloc:
+                normalized = f"{parsed.scheme.lower()}://{parsed.netloc.lower()}"
+                if normalized not in origins:
+                    origins.append(normalized)
+            if cleaned not in origins:
+                origins.append(cleaned)
+
+        for origin in self.CORS_ORIGINS.split(","):
+            _add_origin(origin)
+        _add_origin(self.FRONTEND_URL)
+        if self.FRONTEND_APP_URL:
+            _add_origin(self.FRONTEND_APP_URL)
         return origins
 
     @property
