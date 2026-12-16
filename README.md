@@ -196,9 +196,13 @@ npm run build
 
 ## Deployment Status & Live URLs
 
-Deployment configuration files are included (`frontend/vercel.json`, `render.yaml`, and [docs/deployment.md](docs/deployment.md)):
-- **Live Frontend URL (Vercel):** `[Pending deployment — configure Vercel with VITE_API_BASE_URL]`
-- **Live Backend / Swagger URL (Render):** `[Pending deployment — deploy backend/ with Neon DATABASE_URL and GEMINI_API_KEY]`
+Deployment configuration files are included (`.github/workflows/deploy-pages.yml`, `frontend/vercel.json`, `render.yaml`, and [docs/deployment.md](docs/deployment.md)):
+- **GitHub Repository:** https://github.com/02AbhishekJP/ai-powered-text-tone-and-sentiment-reduction
+- **Live Frontend Application (GitHub Pages):** https://02AbhishekJP.github.io/ai-powered-text-tone-and-sentiment-reduction/
+- **Live Backend API (Render):** https://textanalyzer-ai-api.onrender.com
+- **Live Swagger/OpenAPI Documentation:** https://textanalyzer-ai-api.onrender.com/docs
+- **Health Check Endpoint:** https://textanalyzer-ai-api.onrender.com/health
+- **Database:** Neon PostgreSQL (serverless cloud Postgres with Alembic migrations applied)
 
 ---
 
